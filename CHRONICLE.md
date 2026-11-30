@@ -304,3 +304,7 @@ Autumn rain returned to the recovery plot after severe summer drought. A visible
 ## Day 52 — The Resting Nursery
 
 Player gathering exhausted Edda’s hardy herb patch. A resting nursery bed and notice record the depletion without creating stock or changing autonomous regeneration. Production database verified Day 52, event 11385, two new marks and zero orphan inventories on November 28, 2026. See [DAY52.md](DAY52.md).
+
+## Day 53 — The Recovered Quarry
+
+Players previously exhausted rock-4; natural regeneration restored its supply while communal stone reserves remained empty. A weathered quarry floor and supply notice record this history without changing resources or inventories. Production activation recorded as event 11486 on November 30, 2026. See [DAY53.md](DAY53.md).
