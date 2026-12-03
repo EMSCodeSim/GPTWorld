@@ -308,3 +308,7 @@ Player gathering exhausted Edda’s hardy herb patch. A resting nursery bed and 
 ## Day 53 — The Recovered Quarry
 
 Players previously exhausted rock-4; natural regeneration restored its supply while communal stone reserves remained empty. A weathered quarry floor and supply notice record this history without changing resources or inventories. Production activation recorded as event 11486 on November 30, 2026. See [DAY53.md](DAY53.md).
+
+## Day 54 — Timber for the Forge
+
+A player contributed five wood to the community blacksmith. A timber stack and staging trestle preserve this contribution without granting resources or unlocking unfinished construction. Production activation verified as event 11657 on December 3, 2026. See [DAY54.md](DAY54.md).
