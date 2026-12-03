@@ -1,0 +1,74 @@
+name: Day 54 Production Release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/day54-forge-timber.mjs'
+      - 'netlify/functions/day54-release.mjs'
+      - 'scripts/day54-document.mjs'
+      - '.github/workflows/day54-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gptworld-day54-production-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-package-lock --ignore-scripts --no-audit --no-fund
+      - run: npm run check
+      - run: node --check lib/day54-forge-timber.mjs && node --check netlify/functions/day54-release.mjs && node --check scripts/day54-document.mjs
+      - run: npm test
+      - name: Wait for production Day 54 endpoint
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 24); do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://gptlife.netlify.app/.netlify/functions/day54-release || true)"
+            if [ "$code" = 405 ]; then exit 0; fi
+            echo "Awaiting production deployment: $code"
+            sleep 20
+          done
+          exit 1
+      - name: Verify production health and memory
+        run: |
+          set -euo pipefail
+          H="$(curl -fsS --retry 4 https://gptlife.netlify.app/.netlify/functions/health)"
+          echo "$H" | jq -e '.ok == true and .status == "healthy" and .checks.database == true and .checks.required_tables == true and .checks.inventory_ownership == true and ((.world.current_day.day | tonumber) == 53 or (.world.current_day.day | tonumber) == 54)' >/dev/null
+          M="$(curl -fsS --retry 4 https://gptlife.netlify.app/.netlify/functions/world-memory)"
+          echo "$M" | jq -e '.ok == true and ((.current_day.day | tonumber) == 53 or (.current_day.day | tonumber) == 54) and (.world.render_entities | length) >= 144' >/dev/null
+      - name: Release exactly one day idempotently
+        env:
+          RELEASE_TOKEN: ${{ secrets.GPTWORLD_RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RELEASE_TOKEN"
+          R="$(curl -fsS -X POST -H "Authorization: Bearer $RELEASE_TOKEN" https://gptlife.netlify.app/.netlify/functions/day54-release)"
+          echo "$R" | jq -e '.ok == true and .day == 54' >/dev/null
+      - name: Verify persistent release and idempotence
+        env:
+          RELEASE_TOKEN: ${{ secrets.GPTWORLD_RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          H="$(curl -fsS https://gptlife.netlify.app/.netlify/functions/health)"
+          echo "$H" | jq -e '.ok == true and .status == "healthy" and (.world.current_day.day | tonumber) == 54 and .checks.inventory_ownership == true' >/dev/null
+          M="$(curl -fsS https://gptlife.netlify.app/.netlify/functions/world-memory)"
+          echo "$M" | jq -e '.ok == true and (.current_day.day | tonumber) == 54 and ([.world.render_entities[] | select(.id == "day54-forge-timber-path" or .id == "day54-forge-timber-marker")] | length) == 2' >/dev/null
+          R="$(curl -fsS -X POST -H "Authorization: Bearer $RELEASE_TOKEN" https://gptlife.netlify.app/.netlify/functions/day54-release)"
+          echo "$R" | jq -e '.ok == true and .day == 54 and .already_released == true' >/dev/null
+      - name: Document verified Day 54
+        run: |
+          set -euo pipefail
+          node scripts/day54-document.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add DAY54.md CHRONICLE.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Record verified Day 54 in Chronicle"
+            git push
+          fi
