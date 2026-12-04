@@ -312,3 +312,7 @@ Players previously exhausted rock-4; natural regeneration restored its supply wh
 ## Day 54 — Timber for the Forge
 
 A player contributed five wood to the community blacksmith. A timber stack and staging trestle preserve this contribution without granting resources or unlocking unfinished construction. Production activation verified as event 11657 on December 3, 2026. See [DAY54.md](DAY54.md).
+
+## Day 55 — The Woodland Recovery Track
+
+Repeated player harvesting exhausted tree-21. The old timber extraction track and woodland recovery marker preserve this history without changing autonomous plant regeneration or inventories. Production activation verified as event 11710 on December 4, 2026. See [DAY55.md](DAY55.md).
