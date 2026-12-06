@@ -316,3 +316,7 @@ A player contributed five wood to the community blacksmith. A timber stack and s
 ## Day 55 — The Woodland Recovery Track
 
 Repeated player harvesting exhausted tree-21. The old timber extraction track and woodland recovery marker preserve this history without changing autonomous plant regeneration or inventories. Production activation verified as event 11710 on December 4, 2026. See [DAY55.md](DAY55.md).
+
+## Day 56 — The Wild Herb Recovery
+
+Repeated harvesting of herb-2 and natural recovery to full yield amid settlement herb shortage inspired a gathering approach and boundary stone. No resources were granted and autonomous regeneration remains unchanged. Production activation verified as event 11815 on December 6, 2026. See [DAY56.md](DAY56.md).
