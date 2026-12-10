@@ -320,3 +320,7 @@ Repeated player harvesting exhausted tree-21. The old timber extraction track an
 ## Day 56 — The Wild Herb Recovery
 
 Repeated harvesting of herb-2 and natural recovery to full yield amid settlement herb shortage inspired a gathering approach and boundary stone. No resources were granted and autonomous regeneration remains unchanged. Production activation verified as event 11815 on December 6, 2026. See [DAY56.md](DAY56.md).
+
+## Day 57 — The Timber Clearing
+
+Repeated timber harvesting exhausted tree-8, with 22 recorded depletion events. A worn gathering approach and boundary stone preserve this history. Natural replacement remains independent; no resources were granted. Production activation verified as event 12009 on December 10, 2026. See [DAY57.md](DAY57.md).
