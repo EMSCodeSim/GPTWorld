@@ -1,0 +1,23 @@
+const el=id=>document.getElementById(id);
+function add(parent,tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
+function draw(world){
+ for(const id of ['residents','relationships','events'])el(id).replaceChildren();
+ if(!world){el('status').textContent='Genesis is awaiting its first scheduled simulation tick.';return}
+ el('status').textContent=world.residents.length+' inhabitants · Last completed simulation step: '+new Date(world.lastBucket*21600000).toLocaleString();
+ for(const p of world.residents){
+  const card=add(el('residents'),'article','','card');
+  add(card,'h3',p.name);add(card,'p',p.role+' · '+p.traits.join(', '),'muted');
+  add(card,'p','Current intention: '+p.decision);add(card,'p','Ambition: '+p.ambition);
+  const bar=document.createElement('progress');bar.max=100;bar.value=p.progress;bar.setAttribute('aria-label','Ambition progress');card.append(bar);
+  add(card,'p',p.progress+'% progress · Morale '+p.mood+'%','muted');
+  const details=add(card,'details','');add(details,'summary','Personal memories ('+p.memories.length+')');
+  if(!p.memories.length)add(details,'p','No significant memories recorded yet.');
+  for(const m of [...p.memories].reverse())add(details,'p',m.text);
+ }
+ for(const r of world.relationships)add(el('relationships'),'li',r.people.join(' & ')+' — '+(r.affinity>=65?'Close friends':r.affinity<25?'Tension':'Acquaintances')+' · '+r.encounters+' encounters');
+ if(!world.relationships.length)add(el('relationships'),'li','No recorded social encounters yet.');
+ for(const e of [...world.recentEvents].reverse())add(el('events'),'li',e.text);
+ if(!world.recentEvents.length)add(el('events'),'li','No significant events yet.');
+}
+async function load(){el('refresh').disabled=true;try{const res=await fetch('/.netlify/functions/genesis-observer',{cache:'no-store'});if(!res.ok)throw Error();const data=await res.json();if(!data.ok)throw Error();draw(data.world)}catch{el('status').textContent='The observer service is unavailable. Existing world data has not been changed.'}finally{el('refresh').disabled=false}}
+el('refresh').addEventListener('click',load);load();
