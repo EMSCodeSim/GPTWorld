@@ -37,3 +37,45 @@ test('new arrivals do not acquire fictional past decisions during catch-up',()=>
  assert.equal(a.state.residents.Edda.progress,0);
  assert.equal(a.state.residents.Edda.joinedBucket,100);
 });
+
+const shortage={status:'shortage'};
+const empty={wood:0,stone:0,herbs:0};
+const residents=Object.fromEntries([['Mara','Innkeeper'],['Tovan','Smith'],['Edda','Healer']].map(([name,role])=>[name,{role,current:{location:'storehouse'},needs:{food:1,rest:.05,safety:.56,social:1}}]));
+test('empty stockpile creates role requests without changing goods or hunger',()=>{
+ const context={people:residents,weather:{condition:'clear'},needs:shortage,stockpile:empty};
+ const before=structuredClone(context);
+ const a=advanceGenesis(null,context,STEP_MS);
+ assert.deepEqual(context,before);
+ assert.deepEqual(a.state.supplyCouncil.requests.map(r=>[r.resident,r.resource,r.amount]),[['Edda','herbs',3],['Mara','wood',4],['Tovan','stone',2]]);
+ for(const p of Object.values(a.state.residents)){assert.equal(p.decision,'coordinate supplies');assert.equal(p.progress,0);assert.ok(p.memories.some(m=>m.text.includes('coordinated requests')));}
+ assert.equal(a.events.filter(e=>e.type==='supply_council').length,1);
+ assert.equal(Object.keys(a.state.relationships).length,1);
+ assert.deepEqual(advanceGenesis(a.state,context,STEP_MS),{state:a.state,events:[]});
+ const b=advanceGenesis(a.state,context,2*STEP_MS);
+ assert.equal(b.events.filter(e=>e.type==='supply_council').length,0);
+ assert.ok(Object.values(publicGenesis(b.state).residents).every(p=>p.supplyRequest));
+});
+test('actual stockpile changes update requests; sufficient reserves close council',()=>{
+ const context={people:residents,weather:{condition:'clear'},needs:shortage,stockpile:empty};
+ const a=advanceGenesis(null,context,STEP_MS);
+ const b=advanceGenesis(a.state,{...context,stockpile:{wood:4,stone:2,herbs:2}},2*STEP_MS);
+ assert.ok(b.state.supplyCouncil.requests.every(r=>r.resource==='herbs'&&r.amount===1));
+ const c=advanceGenesis(b.state,{...context,stockpile:{wood:4,stone:2,herbs:3}},3*STEP_MS);
+ assert.equal(c.state.supplyCouncil,null);assert.ok(Object.values(c.state.residents).every(p=>!p.supplyRequest));
+});
+test('no council for unknown reserves, residents elsewhere, storms or severe safety/rest needs',()=>{
+ const context={people:residents,weather:{condition:'clear'},needs:shortage,stockpile:empty};
+ const away=Object.fromEntries(Object.entries(residents).map(([k,p])=>[k,{...p,current:{location:'home'}}]));
+ const unsafe=Object.fromEntries(Object.entries(residents).map(([k,p])=>[k,{...p,needs:{...p.needs,safety:.9,rest:.9}}]));
+ for(const override of [{stockpile:null},{stockpile:{wood:0,stone:0}},{people:away},{weather:{condition:'storm'}},{people:unsafe}]){
+  const a=advanceGenesis(null,{...context,...override},STEP_MS);
+  assert.ok(!a.state.supplyCouncil);assert.ok(!a.events.some(e=>e.type==='supply_council'));
+ }
+});
+test('persistent identities survive upgrade; no backdated council in catch-up',()=>{
+ const old=advanceGenesis(null,{people:residents},STEP_MS).state;
+ const a=advanceGenesis(old,{people:residents,needs:shortage,stockpile:empty},100*STEP_MS);
+ assert.equal(a.state.residents.Mara.joinedBucket,1);
+ assert.equal(a.state.residents.Mara.id,old.residents.Mara.id);
+ assert.ok(!a.events.some(e=>e.type==='supply_council'));
+});

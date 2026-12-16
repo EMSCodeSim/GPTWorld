@@ -1,19 +1,26 @@
 const el=id=>document.getElementById(id);
 function add(parent,tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
 function draw(world){
- for(const id of ['residents','relationships','events'])el(id).replaceChildren();
+ for(const id of ['residents','relationships','events','council'])el(id).replaceChildren();
  if(!world){el('status').textContent='Genesis is awaiting its first scheduled simulation tick.';return}
  el('status').textContent=world.residents.length+' inhabitants · Last completed simulation step: '+new Date(world.lastBucket*21600000).toLocaleString();
  for(const p of world.residents){
   const card=add(el('residents'),'article','','card');
   add(card,'h3',p.name);add(card,'p',p.role+' · '+p.traits.join(', '),'muted');
-  add(card,'p','Current intention: '+p.decision);add(card,'p','Ambition: '+p.ambition);
+  add(card,'p','Current intention: '+p.decision);
+  if(p.supplyRequest)add(card,'p','Storehouse request: '+p.supplyRequest.amount+' '+p.supplyRequest.resource);add(card,'p','Ambition: '+p.ambition);
   const bar=document.createElement('progress');bar.max=100;bar.value=p.progress;bar.setAttribute('aria-label','Ambition progress');card.append(bar);
   add(card,'p',p.progress+'% progress · Morale '+p.mood+'%','muted');
   const details=add(card,'details','');add(details,'summary','Personal memories ('+p.memories.length+')');
   if(!p.memories.length)add(details,'p','No significant memories recorded yet.');
   for(const m of [...p.memories].reverse())add(details,'p',m.text);
  }
+ const council=world.supplyCouncil;
+ if(council?.requests?.length){
+  add(el('council'),'p','Requests reflect the last simulation step. Shared resource targets overlap; they are not additive. Actual supplies may have changed.');
+  for(const request of council.requests)add(el('council'),'p',request.resident+': '+request.amount+' '+request.resource);
+  const link=add(el('council'),'a','Enter the world to gather and deposit supplies at the storehouse');link.href='./index.html';
+ }else add(el('council'),'p','No active supply council.');
  for(const r of world.relationships)add(el('relationships'),'li',r.people.join(' & ')+' — '+(r.affinity>=65?'Close friends':r.affinity<25?'Tension':'Acquaintances')+' · '+r.encounters+' encounters');
  if(!world.relationships.length)add(el('relationships'),'li','No recorded social encounters yet.');
  for(const e of [...world.recentEvents].reverse())add(el('events'),'li',e.text);
