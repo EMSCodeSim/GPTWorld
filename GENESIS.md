@@ -10,6 +10,9 @@ Preserve the original public world, canonical NPCs, player accounts, inventories
 - Significant social events and ambition milestones enter world_events, and are visible in /genesis.html. No LLM runtime or new paid service is required.
 - The numbered development day must not change until a meaningful playable release is verified.
 
+## Storehouse council
+Residents already at the storehouse can coordinate when verified material reserves are low. Requests target one existing settlement consumption cycle (4 wood, 2 stone, 3 herbs), favor role specializations, and are visible in the observer. Players can fulfill requests through existing validated stockpile deposits; Genesis does not credit, withdraw, or manufacture goods, or relieve hunger. Councils occur only at the current simulation step, never retroactively during catch-up; storms and severe safety/rest needs prevent participation. Significant changes enter personal memory and event history. Requests reflect the last step, not live inventory.
+
 ## Roadmap
 1. Integrate intentions with existing NPC movement and resource economy, add skill progression, durable personal history and player-facing dialogue. Validate time cadence, concurrency, memory and canonical identity.
 2. Families, generational succession, aging, education, inheritance.
