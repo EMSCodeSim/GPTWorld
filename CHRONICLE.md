@@ -324,3 +324,7 @@ Repeated harvesting of herb-2 and natural recovery to full yield amid settlement
 ## Day 57 — The Timber Clearing
 
 Repeated timber harvesting exhausted tree-8, with 22 recorded depletion events. A worn gathering approach and boundary stone preserve this history. Natural replacement remains independent; no resources were granted. Production activation verified as event 12009 on December 10, 2026. See [DAY57.md](DAY57.md).
+
+## Day 58 — The Age of Individuals
+
+Genesis now runs independently, retaining the settlement's existing individuals, ambitions, decisions and memories. An observed communal supply shortage inspired a Storehouse Council: co-located residents may coordinate role-specific requests, and travelers can contribute through the existing storehouse. The new observer section is deployed; its first autonomous council event was not yet recorded at release. Production verified December 16, 2026: **Day 58**, event **#12328** exactly once, a Day 58 snapshot, 152 landmarks, 71 inventories and zero orphan inventories. See [DAY58.md](DAY58.md).
