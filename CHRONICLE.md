@@ -328,3 +328,7 @@ Repeated timber harvesting exhausted tree-8, with 22 recorded depletion events. 
 ## Day 58 — The Age of Individuals
 
 Genesis now runs independently, retaining the settlement's existing individuals, ambitions, decisions and memories. An observed communal supply shortage inspired a Storehouse Council: co-located residents may coordinate role-specific requests, and travelers can contribute through the existing storehouse. The new observer section is deployed; its first autonomous council event was not yet recorded at release. Production verified December 16, 2026: **Day 58**, event **#12328** exactly once, a Day 58 snapshot, 152 landmarks, 71 inventories and zero orphan inventories. See [DAY58.md](DAY58.md).
+
+## Day 59 — The Storehouse Errands
+
+An empty storehouse, low resident morale and critical forest pressure led to safe, role-specific autonomous errands. Edda and Tovan can now transfer existing herbs and stone to the communal storehouse, preserving source reserves, recording real practice and memories, and visibly reducing partial resource models. Mara continues coordination; timber errands are deferred. Production verified December 19, 2026: **Day 59**, release event **#12494** exactly once, Day 59 snapshot, 152 landmarks, 71 inventories and zero orphan inventories. No completed delivery had yet occurred at verification. See [DAY59.md](DAY59.md).
