@@ -7,7 +7,12 @@ function draw(world){
  for(const p of world.residents){
   const card=add(el('residents'),'article','','card');
   add(card,'h3',p.name);add(card,'p',p.role+' · '+p.traits.join(', '),'muted');
-  add(card,'p','Current intention: '+p.decision);
+  add(card,'p','Current decision: '+p.decision);
+  if(p.work?.lastDelivery){
+   const d=p.work.lastDelivery;
+   add(card,'p','Completed errands: '+p.work.deliveries+' · '+Object.entries(p.work.skills).map(([r,n])=>r+' practice '+n).join(' · '));
+   add(card,'p','Last delivery: '+d.amount+' '+d.resource+' from '+d.nodeId+' (remaining at harvest: '+d.remaining+').','muted');
+  }else add(card,'p','No completed supply errands recorded.','muted');
   if(p.supplyRequest)add(card,'p','Storehouse request: '+p.supplyRequest.amount+' '+p.supplyRequest.resource);add(card,'p','Ambition: '+p.ambition);
   const bar=document.createElement('progress');bar.max=100;bar.value=p.progress;bar.setAttribute('aria-label','Ambition progress');card.append(bar);
   add(card,'p',p.progress+'% progress · Morale '+p.mood+'%','muted');
@@ -28,3 +33,4 @@ function draw(world){
 }
 async function load(){el('refresh').disabled=true;try{const res=await fetch('/.netlify/functions/genesis-observer',{cache:'no-store'});if(!res.ok)throw Error();const data=await res.json();if(!data.ok)throw Error();draw(data.world)}catch{el('status').textContent='The observer service is unavailable. Existing world data has not been changed.'}finally{el('refresh').disabled=false}}
 el('refresh').addEventListener('click',load);load();
+

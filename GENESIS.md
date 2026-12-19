@@ -6,12 +6,15 @@ Preserve the original public world, canonical NPCs, player accounts, inventories
 - Existing canonical NPC identities and roles are read from npc_life; no new fictional founding population is inserted.
 - Server-owned genesis_individuals state stores personal ambitions, progress, intentions, morale, resident-to-resident relationships and bounded personal memories. No private traveler details are copied.
 - Hourly scheduled function processes six-hour deterministic steps in batches of at most 28. Compare-and-swap and atomic event logging prevent duplicated advancement by concurrent ticks. Observer reads never advance time.
-- Decisions express intentions; they do not yet move NPCs, consume inventory or change the existing economy. Historical catch-up uses current needs/weather as a proxy; new arrivals are not backdated.
+- Decisions normally express intentions; verified supply errands (below) are completed economic transfers. Historical catch-up uses current needs/weather as a proxy; new arrivals are not backdated.
 - Significant social events and ambition milestones enter world_events, and are visible in /genesis.html. No LLM runtime or new paid service is required.
 - The numbered development day must not change until a meaningful playable release is verified.
 
 ## Storehouse council
-Residents already at the storehouse can coordinate when verified material reserves are low. Requests target one existing settlement consumption cycle (4 wood, 2 stone, 3 herbs), favor role specializations, and are visible in the observer. Players can fulfill requests through existing validated stockpile deposits; Genesis does not credit, withdraw, or manufacture goods, or relieve hunger. Councils occur only at the current simulation step, never retroactively during catch-up; storms and severe safety/rest needs prevent participation. Significant changes enter personal memory and event history. Requests reflect the last step, not live inventory.
+Residents already at the storehouse can coordinate when verified material reserves are low. Requests target one existing settlement consumption cycle (4 wood, 2 stone, 3 herbs), favor role specializations, and are visible in the observer. Players can fulfill requests through existing validated stockpile deposits; Genesis does not manufacture goods or relieve hunger. Councils occur only at the current simulation step, never retroactively during catch-up; storms and severe safety/rest needs prevent participation. Significant changes enter personal memory and event history. Requests reflect the last step, not live inventory.
+
+## Supply errands
+At a current council step, the Healer may forage a mature healthy herb node and the Smith may collect stone within eight world units of the storehouse. Each can transfer at most one existing unit into the communal stockpile, leaving at least one unit at the source. No timber errands until forestry accounting and policy are integrated; no player inventory changes. Current weather/disaster evidence must be fresh, active hazards and high wind stop errands, and severe drought stops herb gathering. Completed deliveries and practice counts are shown in the observer, with source identity and remaining quantity. Shared node depletion uses the existing resource representation and herb harvest lifecycle. A single locked compare-and-swap statement commits the resource, stockpile, resident memory and event together; conflicts leave all unchanged for the next scheduled tick. No historical catch-up errands, artificial supplies, or hunger changes.
 
 ## Roadmap
 1. Integrate intentions with existing NPC movement and resource economy, add skill progression, durable personal history and player-facing dialogue. Validate time cadence, concurrency, memory and canonical identity.
@@ -25,3 +28,4 @@ Observer mode complements player mode. Add a Chronicle/newspaper from recorded s
 
 ## Release checks
 Run npm run check and npm test, validate Netlify preview and production health, verify scheduled genesis-tick initializes from real NPC state, repeat a tick within one bucket to confirm no duplicate events, inspect /genesis.html on mobile, and verify existing play/account/inventory flows. Keep the old world unchanged. If checks fail, do not advance the development day.
+
