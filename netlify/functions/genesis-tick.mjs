@@ -12,16 +12,18 @@ export default async function(){
  await sql`INSERT INTO world_state(key,value,updated_at) VALUES ('genesis_individuals',${JSON.stringify(seed)}::jsonb,now()) ON CONFLICT(key) DO NOTHING`;
  const [row]=await sql`SELECT value FROM world_state WHERE key='genesis_individuals'`;
  const prior=row.value;
- const advanced=advanceGenesis(prior,{people:w.npc_life.people,weather:w.living_weather,needs:w.settlement_needs,stockpile:w.settlement_stockpile},now);
+ const advanced=advanceGenesis(prior,{people:w.npc_life.people,weather:w.living_weather,needs:w.settlement_needs,stockpile:w.settlement_stockpile,recovery:{weather:w.weather_sim,disaster:w.disaster_sim}},now);
  const {state,events}=advanced;
  if(JSON.stringify(prior)===JSON.stringify(state))return;
  const work=planGenesisWork(prior,advanced,{people:w.npc_life.people,weather:w.weather_sim,disaster:w.disaster_sim,stockpile:w.settlement_stockpile,nodes:w.resource_nodes},now);
- if(work){
+ const support=events.some(e=>e.type==='mutual_support');
+ if(work||support){
   // Lock in key order, then compare every source to the exact planning snapshot.
   // A concurrent gather, deposit, weather change or tick invalidates the whole
   // proposal. The next hourly invocation retries without double-crediting.
   const expected={...w,genesis_individuals:prior};
-  const updates={genesis_individuals:work.state,resource_nodes:work.nodes,settlement_stockpile:work.stockpile};
+  const updates=work?{genesis_individuals:work.state,resource_nodes:work.nodes,settlement_stockpile:work.stockpile}:{genesis_individuals:state};
+  const committedEvents=work?work.events:events;
   const result=await sql`
    WITH locked AS MATERIALIZED (
     SELECT key,value FROM world_state WHERE key IN (SELECT jsonb_object_keys(${JSON.stringify(expected)}::jsonb)) ORDER BY key FOR UPDATE
@@ -34,14 +36,13 @@ export default async function(){
    ), logged AS (
     INSERT INTO world_events(player_id,event_type,payload)
     SELECT NULL,'genesis_individual_event',e
-    FROM jsonb_array_elements(${JSON.stringify(work.events)}::jsonb) AS items(e)
-    WHERE (SELECT count(*) FROM changed)=3 RETURNING id
+    FROM jsonb_array_elements(${JSON.stringify(committedEvents)}::jsonb) AS items(e)
+    WHERE (SELECT count(*) FROM changed)=${Object.keys(updates).length}::int RETURNING id
    ) SELECT (SELECT count(*) FROM changed) AS updated,(SELECT count(*) FROM logged) AS events`;
-  console.log('Genesis work tick',result[0]);return;
+  console.log('Genesis committed action tick',result[0]);return;
  }
  // Compare-and-swap the entire snapshot. Event and state commit together.
  const result=await sql`WITH changed AS (UPDATE world_state SET value=${JSON.stringify(state)}::jsonb,updated_at=now() WHERE key='genesis_individuals' AND value=${JSON.stringify(prior)}::jsonb RETURNING key), logged AS (INSERT INTO world_events(player_id,event_type,payload) SELECT NULL,'genesis_individual_event',e FROM changed CROSS JOIN jsonb_array_elements(${JSON.stringify(events)}::jsonb) AS items(e) RETURNING 1) SELECT (SELECT count(*) FROM changed) AS updated,(SELECT count(*) FROM logged) AS events`;
  console.log('Genesis tick',result[0]);
 }
 export const config={schedule:'@hourly'};
-

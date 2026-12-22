@@ -20,7 +20,30 @@ const ambitions={Innkeeper:'Build a welcoming community',Smith:'Master the craft
 const traitsByRole={Innkeeper:'community',Smith:'craft',Healer:'knowledge'};
 export function initialGenesis(bucket){return {version:1,lastBucket:bucket-1,residents:{},relationships:{},recentEvents:[]}}
 function remember(p,event){p.memories=[...p.memories,{id:event.id,bucket:event.bucket,text:event.text}].slice(-40)}
-export function advanceGenesis(previous,{people={},weather={},needs={},stockpile=null}={},now=Date.now()){
+// Mutual support is a current, co-located decision, not a backdated encounter.
+// It does not feed, move, heal or spend materials on a resident.
+function supportPair(state,active,people,weather,needs,recovery,now,b){
+ if(!['shortage','strained'].includes(needs.status)||weather.condition==='storm')return [];
+ const fresh=v=>{const at=Date.parse(v?.lastTickAt);return Number.isFinite(at)&&at<=now&&now-at<=3*3600000};
+ const w=recovery?.weather,d=recovery?.disaster;
+ if(!fresh(w)||!fresh(d)||!Array.isArray(d.active)||d.active.length||
+  typeof w.precipitation!=='string'||w.precipitation==='storm'||!Number.isFinite(w.wind)||w.wind>=.8)return [];
+ const eligible=active.filter(name=>{
+  const p=state.residents[name],source=people[name],n=source.needs||{},c=source.current;
+  return p.mood<=20&&b-(p.support?.lastBucket??-Infinity)>=2&&
+   Number.isFinite(n.safety)&&n.safety<=.62&&Number.isFinite(n.rest)&&n.rest<=.78&&
+   Number.isFinite(n.social)&&n.social>=.5&&c?.location==='storehouse'&&
+   Number.isFinite(c.x)&&Number.isFinite(c.z);
+ }).sort((a,c)=>state.residents[a].mood-state.residents[c].mood||
+  (state.residents[a].support?.lastBucket??-1)-(state.residents[c].support?.lastBucket??-1)||
+  (a<c?-1:a>c?1:0));
+ for(let i=0;i<eligible.length;i++)for(let j=i+1;j<eligible.length;j++){
+  const a=people[eligible[i]].current,c=people[eligible[j]].current;
+  if(Math.hypot(a.x-c.x,a.z-c.z)<=2)return [eligible[i],eligible[j]].sort();
+ }
+ return [];
+}
+export function advanceGenesis(previous,{people={},weather={},needs={},stockpile=null,recovery=null}={},now=Date.now()){
  const target=Math.floor(now/STEP_MS);
  const state=structuredClone(previous||initialGenesis(target));
  const events=[];
@@ -38,7 +61,8 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
  // If a long outage occurs, process bounded batches without skipping elapsed time.
  for(let b=start+1;b<=Math.min(target,start+MAX_STEPS);b++){
   const active=names.filter(n=>Object.hasOwn(state.residents,n)&&state.residents[n].joinedBucket<=b);
-  const event=(type,participants,text)=>{const e={id:[b,type,...participants].join('|'),bucket:b,type,participants,text};events.push(e);for(const n of participants)remember(state.residents[n],e);};
+  const event=(type,participants,text,details={})=>{const e={id:[b,type,...participants].join('|'),bucket:b,type,participants,text,...details};events.push(e);for(const n of participants)remember(state.residents[n],e);};
+  const supporters=b===target?supportPair(state,active,people,weather,needs,recovery,now,b):[];
   for(const name of active){
    const p=state.residents[name],n=people[name].needs||{};
    const pressure=['shortage','strained'].includes(needs.status);
@@ -50,7 +74,7 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
     if(request&&weather.condition!=='storm'&&number(n.safety)<=.62&&number(n.rest)<=.78)choices.push(['coordinate supplies',125]);
    }
    choices.sort((a,c)=>(c[1]+hash(name+b+c[0])*12)-(a[1]+hash(name+b+a[0])*12));
-   p.decision=choices[0][0];p.lastDecisionBucket=b;
+   p.decision=supporters.includes(name)?'share encouragement':choices[0][0];p.lastDecisionBucket=b;
    if(p.decision==='coordinate supplies')p.supplyRequest=request;
    p.mood=limit(p.mood+(pressure?-2:1)+(p.decision==='rest'?1:0),0,100);
    if(p.decision==='pursue ambition'||(p.decision==='socialize'&&p.focus==='community')){
@@ -71,9 +95,22 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
     }
    }else state.supplyCouncil=null;
   }
+  // A completed support encounter takes the single social slot this step.
+  // Pressure still affects everyone; only the two actual participants recover.
+  if(supporters.length===2){
+   const gains={};
+   for(const name of supporters){
+    const p=state.residents[name],before=p.mood;
+    p.mood=limit(before+8,0,100);gains[name]=p.mood-before;
+    p.support={count:(p.support?.count||0)+1,lastBucket:b,partner:supporters.find(n=>n!==name),location:'storehouse',gain:gains[name]};
+   }
+   const key=JSON.stringify(supporters),old=state.relationships[key]||{people:supporters,affinity:40,encounters:0};
+   state.relationships[key]={...old,people:supporters,affinity:limit(old.affinity+4,0,100),encounters:old.encounters+1,lastBucket:b};
+   event('mutual_support',supporters,supporters.join(' and ')+' shared encouragement at the storehouse during the shortage.',{location:'storehouse',moraleGains:gains,affinityGain:state.relationships[key].affinity-old.affinity});
+  }
   // One mutually recorded social encounter per step; no imaginary player actions.
   const social=active.filter(n=>['socialize','coordinate supplies'].includes(state.residents[n].decision));
-  if(social.length&&active.length>1){
+  if(!supporters.length&&social.length&&active.length>1){
    const a=social[Math.floor(hash('a'+b)*social.length)],others=active.filter(n=>n!==a&&(state.residents[a].decision==='coordinate supplies'?state.residents[n].decision==='coordinate supplies':!['seek safety','rest','seek food','coordinate supplies'].includes(state.residents[n].decision)));
    if(others.length){
     const other=others[Math.floor(hash('b'+b)*others.length)],pair=[a,other].sort(),key=JSON.stringify(pair);
@@ -95,4 +132,12 @@ function pressureDelta(needs,r){return needs.status==='shortage'?(r<.6?-5:2):(r<
 export function publicGenesis(state){
  if(!state)return null;
  return {version:state.version,lastBucket:state.lastBucket,residents:Object.values(state.residents),relationships:Object.values(state.relationships),recentEvents:state.recentEvents,supplyCouncil:state.supplyCouncil||null};
+}
+
+// Optional conversation recalls only the server-recorded support event.
+export function supportMemoryLine(state,name){
+ const p=state?.residents?.[name];
+ if(!p?.support||!Array.isArray(p.memories))return '';
+ const m=[...p.memories].reverse().find(m=>typeof m.id==='string'&&m.id.split('|')[1]==='mutual_support'&&m.bucket===p.support.lastBucket);
+ return typeof m?.text==='string'?m.text:'';
 }

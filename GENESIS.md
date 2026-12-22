@@ -16,6 +16,9 @@ Residents already at the storehouse can coordinate when verified material reserv
 ## Supply errands
 At a current council step, the Healer may forage a mature healthy herb node and the Smith may collect stone within eight world units of the storehouse. Each can transfer at most one existing unit into the communal stockpile, leaving at least one unit at the source. No timber errands until forestry accounting and policy are integrated; no player inventory changes. Current weather/disaster evidence must be fresh, active hazards and high wind stop errands, and severe drought stops herb gathering. Completed deliveries and practice counts are shown in the observer, with source identity and remaining quantity. Shared node depletion uses the existing resource representation and herb harvest lifecycle. A single locked compare-and-swap statement commits the resource, stockpile, resident memory and event together; conflicts leave all unchanged for the next scheduled tick. No historical catch-up errands, artificial supplies, or hunger changes.
 
+## Mutual support
+When verified shortages leave two co-located residents at low morale, they may choose a current storehouse conversation instead of an errand. Fresh weather and disaster records, safe needs, proximity and social need gate the encounter. At most one pair participates per six-hour step; each resident waits at least two steps between support encounters. Pressure still applies, but a completed conversation can add up to eight morale and four affinity points, with a mutual memory and a single persisted event. No food, materials, movement or hunger changes are asserted. The same locked snapshot comparison protects the event, including when no goods are transferred. The observer, living memory and ordinary NPC conversation show only real recorded encounters.
+
 ## Roadmap
 1. Integrate intentions with existing NPC movement and resource economy, add skill progression, durable personal history and player-facing dialogue. Validate time cadence, concurrency, memory and canonical identity.
 2. Families, generational succession, aging, education, inheritance.
@@ -28,4 +31,3 @@ Observer mode complements player mode. Add a Chronicle/newspaper from recorded s
 
 ## Release checks
 Run npm run check and npm test, validate Netlify preview and production health, verify scheduled genesis-tick initializes from real NPC state, repeat a tick within one bucket to confirm no duplicate events, inspect /genesis.html on mobile, and verify existing play/account/inventory flows. Keep the old world unchanged. If checks fail, do not advance the development day.
-

@@ -13,6 +13,8 @@ function draw(world){
    add(card,'p','Completed errands: '+p.work.deliveries+' · '+Object.entries(p.work.skills).map(([r,n])=>r+' practice '+n).join(' · '));
    add(card,'p','Last delivery: '+d.amount+' '+d.resource+' from '+d.nodeId+' (remaining at harvest: '+d.remaining+').','muted');
   }else add(card,'p','No completed supply errands recorded.','muted');
+  if(p.support)add(card,'p','Mutual support: '+p.support.count+' completed encounters · Last with '+p.support.partner+' at '+p.support.location+' (+'+p.support.gain+' morale before subsequent needs changes).','muted');
+  else add(card,'p','No mutual support encounters recorded.','muted');
   if(p.supplyRequest)add(card,'p','Storehouse request: '+p.supplyRequest.amount+' '+p.supplyRequest.resource);add(card,'p','Ambition: '+p.ambition);
   const bar=document.createElement('progress');bar.max=100;bar.value=p.progress;bar.setAttribute('aria-label','Ambition progress');card.append(bar);
   add(card,'p',p.progress+'% progress · Morale '+p.mood+'%','muted');
@@ -26,11 +28,10 @@ function draw(world){
   for(const request of council.requests)add(el('council'),'p',request.resident+': '+request.amount+' '+request.resource);
   const link=add(el('council'),'a','Enter the world to gather and deposit supplies at the storehouse');link.href='./index.html';
  }else add(el('council'),'p','No active supply council.');
- for(const r of world.relationships)add(el('relationships'),'li',r.people.join(' & ')+' — '+(r.affinity>=65?'Close friends':r.affinity<25?'Tension':'Acquaintances')+' · '+r.encounters+' encounters');
+ for(const r of world.relationships)add(el('relationships'),'li',r.people.join(' & ')+' — '+(r.affinity>=65?'Close friends':r.affinity<25?'Tension':'Acquaintances')+' · Affinity '+r.affinity+'% · '+r.encounters+' encounters');
  if(!world.relationships.length)add(el('relationships'),'li','No recorded social encounters yet.');
  for(const e of [...world.recentEvents].reverse())add(el('events'),'li',e.text);
  if(!world.recentEvents.length)add(el('events'),'li','No significant events yet.');
 }
 async function load(){el('refresh').disabled=true;try{const res=await fetch('/.netlify/functions/genesis-observer',{cache:'no-store'});if(!res.ok)throw Error();const data=await res.json();if(!data.ok)throw Error();draw(data.world)}catch{el('status').textContent='The observer service is unavailable. Existing world data has not been changed.'}finally{el('refresh').disabled=false}}
 el('refresh').addEventListener('click',load);load();
-

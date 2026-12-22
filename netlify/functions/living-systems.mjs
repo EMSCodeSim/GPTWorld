@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless';
+import {supportMemoryLine} from '../lib/genesis-core.mjs';
 import {pickActiveEvent,eventStillActive,mergeEventDemandBias,eventPlayerBrief,npcWorldAwareLine} from '../lib/living-events-core.mjs';
 import {normalizeDemand,tickDemand,demandTier,projectByKey} from '../lib/town-projects-core.mjs';
 import {npcFamiliarityLine,pendingTownArrivals,townIdentityFromProjects,timeOfDayEffects,weatherStrategy,seasonStrategy} from '../lib/progression-core.mjs';
@@ -98,13 +99,14 @@ export default async req=>{
         const level=rel.familiarity>=55?'trusted':rel.familiarity>=18?'familiar':'stranger',mem=(life.memories?.[npcName]||[]).filter(m=>m.traveler===traveler).slice(-2);
         const needs=person.needs||{};let request=null;if(Number(needs.food||0)>.62)request={resource:'wood',reason:'settlement supplies are running thin'};if(person.role==='Healer'&&Number(needs.food||0)>.48)request={resource:'herbs',reason:'remedies need replenishing'};if(person.role==='Smith'&&Number(needs.food||0)>.48)request={resource:'stone',reason:'repairs need material'};
         // Pull real world facts for dialogue — never mutate inventory from NPC talk.
-        let project=null,demand={},event=null,settlementNeeds=null;
+        let project=null,demand={},event=null,settlementNeeds=null,supportLine='';
         try{
-          const worldRows=await sql`SELECT key,value FROM world_state WHERE key IN ('living_world_event','town_demand','settlement_needs')`;
+          const worldRows=await sql`SELECT key,value FROM world_state WHERE key IN ('living_world_event','town_demand','settlement_needs','genesis_individuals')`;
           const world=Object.fromEntries(worldRows.map(r=>[r.key,r.value]));
           event=eventStillActive(world.living_world_event)?world.living_world_event:null;
           demand=normalizeDemand(world.town_demand||{});
           settlementNeeds=world.settlement_needs||null;
+          supportLine=supportMemoryLine(world.genesis_individuals,npcName);
           const projects=await sql`SELECT project_key,status,contributed,required FROM town_projects`;
           const active=projects.find(row=>row.status!=='complete');
           if(active){
@@ -138,7 +140,7 @@ export default async req=>{
         const familiarText=familiarLine?` ${familiarLine}`:'';
         const worldText=worldLine&&!familiarLine?` ${worldLine}`:(worldLine&&familiarLine?` ${worldLine}`:'');
         life.people[npcName]=person;await sql`UPDATE world_state SET value=${JSON.stringify(life)}::jsonb,updated_at=now() WHERE key='npc_life'`;await sql`INSERT INTO world_events (player_id,event_type,payload) VALUES (NULL,'npc_interaction',${JSON.stringify({npc:npcName,traveler,relationship:level})}::jsonb)`;
-        return json({ok:true,npc:npcName,role:person.role,relationship:level,familiarity:rel.familiarity,helpfulActs:Number(rel.helpfulActs||0),greeting,memory,request,worldLine,familiarLine,event:event?eventPlayerBrief(event):null,dialogue:`${greeting}${familiarText}${memory}${worldText}${requestText}`});
+        return json({ok:true,npc:npcName,role:person.role,relationship:level,familiarity:rel.familiarity,helpfulActs:Number(rel.helpfulActs||0),greeting,memory,request,worldLine,familiarLine,event:event?eventPlayerBrief(event):null,supportLine,dialogue:`${greeting}${familiarText}${memory}${worldText}${requestText}${supportLine?' '+supportLine:''}`});
       }
       if(body.action!=='observe_travel')return json({ok:false,error:'invalid_action'},400);
       const x=clamp(Number(body.x||0),-40,40),z=clamp(Number(body.z||0),-40,40);
