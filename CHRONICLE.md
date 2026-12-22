@@ -332,3 +332,7 @@ Genesis now runs independently, retaining the settlement's existing individuals,
 ## Day 59 — The Storehouse Errands
 
 An empty storehouse, low resident morale and critical forest pressure led to safe, role-specific autonomous errands. Edda and Tovan can now transfer existing herbs and stone to the communal storehouse, preserving source reserves, recording real practice and memories, and visibly reducing partial resource models. Mara continues coordination; timber errands are deferred. Production verified December 19, 2026: **Day 59**, release event **#12494** exactly once, Day 59 snapshot, 152 landmarks, 71 inventories and zero orphan inventories. No completed delivery had yet occurred at verification. See [DAY59.md](DAY59.md).
+
+## Day 60 — The Will to Survive
+
+Five real supply deliveries did not resolve the shortage or the residents' 1% morale. Co-located residents can now autonomously encourage one another during safe conditions, preserving real memories and recovering bounded morale and affinity without creating supplies. The playable conversation and observer show recorded encounters; no support encounter had yet occurred at release. Production verified December 22, 2026: **Day 60**, release event **#12647** exactly once, Day 60 snapshot, 152 landmarks, 71 inventories and zero orphan inventories. See [DAY60.md](DAY60.md).
