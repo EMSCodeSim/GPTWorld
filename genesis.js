@@ -13,6 +13,8 @@ function draw(world){
    add(card,'p','Completed errands: '+p.work.deliveries+' · '+Object.entries(p.work.skills).map(([r,n])=>r+' practice '+n).join(' · '));
    add(card,'p','Last delivery: '+d.amount+' '+d.resource+' from '+d.nodeId+' (remaining at harvest: '+d.remaining+').','muted');
   }else add(card,'p','No completed supply errands recorded.','muted');
+  if(p.support)add(card,'p','Mutual support: '+p.support.count+' completed encounters · Last with '+p.support.partner+' at '+p.support.location+' (+'+p.support.gain+' morale).','muted');
+  else add(card,'p','No mutual support encounters recorded.','muted');
   if(p.supplyRequest)add(card,'p','Storehouse request: '+p.supplyRequest.amount+' '+p.supplyRequest.resource);add(card,'p','Ambition: '+p.ambition);
   const bar=document.createElement('progress');bar.max=100;bar.value=p.progress;bar.setAttribute('aria-label','Ambition progress');card.append(bar);
   add(card,'p',p.progress+'% progress · Morale '+p.mood+'%','muted');
@@ -33,4 +35,3 @@ function draw(world){
 }
 async function load(){el('refresh').disabled=true;try{const res=await fetch('/.netlify/functions/genesis-observer',{cache:'no-store'});if(!res.ok)throw Error();const data=await res.json();if(!data.ok)throw Error();draw(data.world)}catch{el('status').textContent='The observer service is unavailable. Existing world data has not been changed.'}finally{el('refresh').disabled=false}}
 el('refresh').addEventListener('click',load);load();
-
