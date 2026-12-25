@@ -1,3 +1,4 @@
+import {knowledgeSummary,planLesson,applyLesson} from "./genesis-knowledge.mjs";
 // Genesis: pure, deterministic social simulation. No player inventory mutations.
 export const STEP_MS=6*60*60*1000;
 export const MAX_STEPS=28;
@@ -77,6 +78,17 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
    p.decision=supporters.includes(name)?'share encouragement':choices[0][0];p.lastDecisionBucket=b;
    if(p.decision==='coordinate supplies')p.supplyRequest=request;
    p.mood=limit(p.mood+(pressure?-2:1)+(p.decision==='rest'?1:0),0,100);
+
+  }
+  // Lessons use the social slot and never compete with urgent needs or a real errand.
+  // Catch-up cannot invent teaching encounters from present-day locations.
+  const lesson=b===target&&!supporters.length&&weather.condition!=='storm'?planLesson(state,active,people,recovery,now,b):null;
+  if(lesson){
+   const details=applyLesson(state,lesson,b);
+   event('knowledge_lesson',[lesson.teacher,lesson.learner],lesson.teacher+' shared their experience of '+lesson.subject+' with '+lesson.learner+' at '+lesson.location+'.',details);
+  }
+  for(const name of active){
+   const p=state.residents[name];
    if(p.decision==='pursue ambition'||(p.decision==='socialize'&&p.focus==='community')){
     const old=p.progress;p.progress=limit(old+1+Math.floor(hash(name+b)*3),0,100);
     for(const milestone of [25,50,75,100])if(old<milestone&&p.progress>=milestone)event('ambition',[name],name+' reached '+milestone+'% of their personal ambition: '+p.ambition+'.');
@@ -110,7 +122,7 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
   }
   // One mutually recorded social encounter per step; no imaginary player actions.
   const social=active.filter(n=>['socialize','coordinate supplies'].includes(state.residents[n].decision));
-  if(!supporters.length&&social.length&&active.length>1){
+  if(!supporters.length&&!lesson&&social.length&&active.length>1){
    const a=social[Math.floor(hash('a'+b)*social.length)],others=active.filter(n=>n!==a&&(state.residents[a].decision==='coordinate supplies'?state.residents[n].decision==='coordinate supplies':!['seek safety','rest','seek food','coordinate supplies'].includes(state.residents[n].decision)));
    if(others.length){
     const other=others[Math.floor(hash('b'+b)*others.length)],pair=[a,other].sort(),key=JSON.stringify(pair);
@@ -131,7 +143,7 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
 function pressureDelta(needs,r){return needs.status==='shortage'?(r<.6?-5:2):(r<.15?-2:3+Math.floor(r*4))}
 export function publicGenesis(state){
  if(!state)return null;
- return {version:state.version,lastBucket:state.lastBucket,residents:Object.values(state.residents),relationships:Object.values(state.relationships),recentEvents:state.recentEvents,supplyCouncil:state.supplyCouncil||null};
+ return {version:state.version,lastBucket:state.lastBucket,residents:Object.values(state.residents).map(p=>({...p,knowledge:knowledgeSummary(p)})),relationships:Object.values(state.relationships),recentEvents:state.recentEvents,supplyCouncil:state.supplyCouncil||null};
 }
 
 // Optional conversation recalls only the server-recorded support event.

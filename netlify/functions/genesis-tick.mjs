@@ -16,7 +16,7 @@ export default async function(){
  const {state,events}=advanced;
  if(JSON.stringify(prior)===JSON.stringify(state))return;
  const work=planGenesisWork(prior,advanced,{people:w.npc_life.people,weather:w.weather_sim,disaster:w.disaster_sim,stockpile:w.settlement_stockpile,nodes:w.resource_nodes},now);
- const support=events.some(e=>e.type==='mutual_support');
+ const support=events.some(e=>['mutual_support','knowledge_lesson'].includes(e.type));
  if(work||support){
   // Lock in key order, then compare every source to the exact planning snapshot.
   // A concurrent gather, deposit, weather change or tick invalidates the whole
