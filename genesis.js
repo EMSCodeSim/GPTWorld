@@ -13,6 +13,16 @@ function draw(world){
    add(card,'p','Completed errands: '+p.work.deliveries+' · '+Object.entries(p.work.skills).map(([r,n])=>r+' practice '+n).join(' · '));
    add(card,'p','Last delivery: '+d.amount+' '+d.resource+' from '+d.nodeId+' (remaining at harvest: '+d.remaining+').','muted');
   }else add(card,'p','No completed supply errands recorded.','muted');
+  const knowledge=add(card,'details','');add(knowledge,'summary','Knowledge & learning ('+(p.knowledge?.length||0)+' subjects)');
+  if(!p.knowledge?.length)add(knowledge,'p','No verified practice or lessons yet.','muted');
+  for(const k of p.knowledge||[]){
+   add(knowledge,'p',k.subject+' — '+k.practice+' completed practice errands · '+k.lessons+' lessons');
+   if(k.teacher)add(knowledge,'p','Latest teacher: '+k.teacher,'muted');
+  }
+  if(p.learning?.lastLesson){
+   const l=p.learning.lastLesson;
+   add(knowledge,'p','Last lesson: '+l.teacher+' → '+l.learner+' · '+l.subject,'muted');
+  }
   if(p.support)add(card,'p','Mutual support: '+p.support.count+' completed encounters · Last with '+p.support.partner+' at '+p.support.location+' (+'+p.support.gain+' morale before subsequent needs changes).','muted');
   else add(card,'p','No mutual support encounters recorded.','muted');
   if(p.supplyRequest)add(card,'p','Storehouse request: '+p.supplyRequest.amount+' '+p.supplyRequest.resource);add(card,'p','Ambition: '+p.ambition);
