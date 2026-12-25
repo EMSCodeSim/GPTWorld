@@ -336,3 +336,7 @@ An empty storehouse, low resident morale and critical forest pressure led to saf
 ## Day 60 — The Will to Survive
 
 Five real supply deliveries did not resolve the shortage or the residents' 1% morale. Co-located residents can now autonomously encourage one another during safe conditions, preserving real memories and recovering bounded morale and affinity without creating supplies. The playable conversation and observer show recorded encounters; no support encounter had yet occurred at release. Production verified December 22, 2026: **Day 60**, release event **#12647** exactly once, Day 60 snapshot, 152 landmarks, 71 inventories and zero orphan inventories. See [DAY60.md](DAY60.md).
+
+## Day 61 — Knowledge Through Experience
+
+Practical knowledge now reflects the residents' actual completed supply errands. Safe, current and co-located inhabitants can share experience with a less experienced neighbor; recorded lessons retain the teacher's identity and never manufacture practice, goods or recipes. The observer and in-world conversation distinguish learned knowledge from hands-on work. At release, Edda had two verified herb deliveries, Tovan three verified stone deliveries, and none of the three residents had yet completed a lesson. Production verified December 25, 2026: **Day 61**, development release event **#12903** exactly once, Day 61 snapshot, 152 landmarks, 72 inventories and zero orphan inventories. See [DAY61.md](DAY61.md).
