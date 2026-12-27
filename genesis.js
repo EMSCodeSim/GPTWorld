@@ -23,6 +23,10 @@ function draw(world){
    const l=p.learning.lastLesson;
    add(knowledge,'p','Last lesson: '+l.teacher+' → '+l.learner+' · '+l.subject,'muted');
   }
+  if(p.endurance?.lastMeal){
+   const m=p.endurance.lastMeal;add(card,'p','Endurance · '+p.endurance.count+' recorded meals');
+   add(card,'p',m.text+' '+m.herbsUsed+' herbs used; hunger '+Math.round(m.hungerBefore*100)+'% → '+Math.round(m.hungerAfter*100)+'% at the time.','muted');
+  }else add(card,'p','No completed resident meals recorded.','muted');
   if(p.support)add(card,'p','Mutual support: '+p.support.count+' completed encounters · Last with '+p.support.partner+' at '+p.support.location+' (+'+p.support.gain+' morale before subsequent needs changes).','muted');
   else add(card,'p','No mutual support encounters recorded.','muted');
   if(p.supplyRequest)add(card,'p','Storehouse request: '+p.supplyRequest.amount+' '+p.supplyRequest.resource);add(card,'p','Ambition: '+p.ambition);

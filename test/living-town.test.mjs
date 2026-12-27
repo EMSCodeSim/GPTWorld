@@ -237,5 +237,7 @@ test('living systems return event briefs and world-aware NPC dialogue',async()=>
   assert.match(src,/eventPlayerBrief/);
   assert.match(src,/npcWorldAwareLine/);
   assert.match(src,/eventBrief/);
-  assert.match(src,/town_project_completed/);
+  const routines=await readFile(new URL('../netlify/lib/npc-routines.mjs',import.meta.url),'utf8');
+  assert.match(src,/npcState\(/);
+  assert.match(routines,/town_project_completed/);
 });
