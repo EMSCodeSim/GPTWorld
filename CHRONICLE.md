@@ -340,3 +340,7 @@ Five real supply deliveries did not resolve the shortage or the residents' 1% mo
 ## Day 61 — Knowledge Through Experience
 
 Practical knowledge now reflects the residents' actual completed supply errands. Safe, current and co-located inhabitants can share experience with a less experienced neighbor; recorded lessons retain the teacher's identity and never manufacture practice, goods or recipes. The observer and in-world conversation distinguish learned knowledge from hands-on work. At release, Edda had two verified herb deliveries, Tovan three verified stone deliveries, and none of the three residents had yet completed a lesson. Production verified December 25, 2026: **Day 61**, development release event **#12903** exactly once, Day 61 snapshot, 152 landmarks, 72 inventories and zero orphan inventories. See [DAY61.md](DAY61.md).
+
+## Day 62 — The Will to Endure
+
+High hunger and low morale inspired a real communal food pathway. Residents can prepare the existing trail-rations recipe at the storehouse, preserving a material reserve, and may share a meal with a trusted neighbor. Actual ingredients, canonical hunger, memories and history commit atomically. Hourly canonical routines refresh independently of traveler visits. Production verified December 27, 2026: **Day 62**, release event **#13020** exactly once, Day 62 snapshot, 152 landmarks, 72 inventories and zero orphan inventories. No actual meal had yet been recorded at release. See [DAY62.md](DAY62.md).
