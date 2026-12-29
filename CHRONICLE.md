@@ -344,3 +344,7 @@ Practical knowledge now reflects the residents' actual completed supply errands.
 ## Day 62 — The Will to Endure
 
 High hunger and low morale inspired a real communal food pathway. Residents can prepare the existing trail-rations recipe at the storehouse, preserving a material reserve, and may share a meal with a trusted neighbor. Actual ingredients, canonical hunger, memories and history commit atomically. Hourly canonical routines refresh independently of traveler visits. Production verified December 27, 2026: **Day 62**, release event **#13020** exactly once, Day 62 snapshot, 152 landmarks, 72 inventories and zero orphan inventories. No actual meal had yet been recorded at release. See [DAY62.md](DAY62.md).
+
+## Day 63 — The Bonds We Build
+
+Two real meals and three mutual-support encounters inspired persistent memories of shared experience. Support, teaching and shared meals now inform relationship history and influence safe future choices; new teaching and shared meals can strengthen affinity. Earlier records are indexed without replay or retroactive score changes. Production verified December 29, 2026: **Day 63**, development release event **#13125** exactly once, Day 63 snapshot, 152 landmarks, 72 inventories and zero orphan inventories. See [DAY63.md](DAY63.md).
