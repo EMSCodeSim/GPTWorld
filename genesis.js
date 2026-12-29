@@ -42,7 +42,15 @@ function draw(world){
   for(const request of council.requests)add(el('council'),'p',request.resident+': '+request.amount+' '+request.resource);
   const link=add(el('council'),'a','Enter the world to gather and deposit supplies at the storehouse');link.href='./index.html';
  }else add(el('council'),'p','No active supply council.');
- for(const r of world.relationships)add(el('relationships'),'li',r.people.join(' & ')+' — '+(r.affinity>=65?'Close friends':r.affinity<25?'Tension':'Acquaintances')+' · Affinity '+r.affinity+'% · '+r.encounters+' encounters');
+ for(const r of world.relationships){
+  const item=add(el('relationships'),'li',r.people.join(' & ')+' — '+(r.affinity>=65?'Close friends':r.affinity<25?'Tension':'Acquaintances')+' · Affinity '+r.affinity+'% · '+r.encounters+' encounters');
+  const b=r.bond;
+  if(b&&(b.support+b.lesson+b.meal)>0){
+   const history=add(item,'details','');add(history,'summary','Shared experiences ('+(b.support+b.lesson+b.meal)+')');
+   add(history,'p',b.support+' support · '+b.lesson+' lessons · '+b.meal+' shared meals','muted');
+   if(b.latest)add(history,'p','Latest: '+b.latest.text);
+  }
+ }
  if(!world.relationships.length)add(el('relationships'),'li','No recorded social encounters yet.');
  for(const e of [...world.recentEvents].reverse())add(el('events'),'li',e.text);
  if(!world.recentEvents.length)add(el('events'),'li','No significant events yet.');

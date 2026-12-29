@@ -1,3 +1,4 @@
+import {bondMemoryLine} from '../lib/genesis-bonds.mjs';
 import {npcState} from '../lib/npc-routines.mjs';
 import { neon } from '@neondatabase/serverless';
 import {enduranceMemoryLine} from '../lib/genesis-endurance.mjs';
@@ -66,7 +67,7 @@ export default async req=>{
         const level=rel.familiarity>=55?'trusted':rel.familiarity>=18?'familiar':'stranger',mem=(life.memories?.[npcName]||[]).filter(m=>m.traveler===traveler).slice(-2);
         const needs=person.needs||{};let request=null;if(Number(needs.food||0)>.62)request={resource:'wood',reason:'settlement supplies are running thin'};if(person.role==='Healer'&&Number(needs.food||0)>.48)request={resource:'herbs',reason:'remedies need replenishing'};if(person.role==='Smith'&&Number(needs.food||0)>.48)request={resource:'stone',reason:'repairs need material'};
         // Pull real world facts for dialogue — never mutate inventory from NPC talk.
-        let project=null,demand={},event=null,settlementNeeds=null,supportLine='',knowledgeLine='',enduranceLine='';
+        let project=null,demand={},event=null,settlementNeeds=null,supportLine='',knowledgeLine='',enduranceLine='',bondLine='';
         try{
           const worldRows=await sql`SELECT key,value FROM world_state WHERE key IN ('living_world_event','town_demand','settlement_needs','genesis_individuals')`;
           const world=Object.fromEntries(worldRows.map(r=>[r.key,r.value]));
@@ -76,6 +77,7 @@ export default async req=>{
           supportLine=supportMemoryLine(world.genesis_individuals,npcName);
           knowledgeLine=knowledgeMemoryLine(world.genesis_individuals,npcName);
           enduranceLine=enduranceMemoryLine(world.genesis_individuals,npcName);
+          bondLine=bondMemoryLine(world.genesis_individuals,npcName);
           const projects=await sql`SELECT project_key,status,contributed,required FROM town_projects`;
           const active=projects.find(row=>row.status!=='complete');
           if(active){
@@ -109,7 +111,7 @@ export default async req=>{
         const familiarText=familiarLine?` ${familiarLine}`:'';
         const worldText=worldLine&&!familiarLine?` ${worldLine}`:(worldLine&&familiarLine?` ${worldLine}`:'');
         life.people[npcName]=person;const changed=await sql`WITH updated AS (UPDATE world_state SET value=${JSON.stringify(life)}::jsonb,updated_at=now() WHERE key='npc_life' AND value=${priorLife}::jsonb RETURNING key) INSERT INTO world_events (player_id,event_type,payload) SELECT NULL,'npc_interaction',${JSON.stringify({npc:npcName,traveler,relationship:level})}::jsonb FROM updated RETURNING id`;if(!changed.length)return json({ok:false,error:'npc_state_changed'},409);
-        return json({ok:true,npc:npcName,role:person.role,relationship:level,familiarity:rel.familiarity,helpfulActs:Number(rel.helpfulActs||0),greeting,memory,request,worldLine,familiarLine,event:event?eventPlayerBrief(event):null,supportLine,knowledgeLine,enduranceLine,dialogue:`${greeting}${familiarText}${memory}${worldText}${requestText}${supportLine?' '+supportLine:''}${knowledgeLine?' '+knowledgeLine:''}${enduranceLine?' '+enduranceLine:''}`});
+        return json({ok:true,npc:npcName,role:person.role,relationship:level,familiarity:rel.familiarity,helpfulActs:Number(rel.helpfulActs||0),greeting,memory,request,worldLine,familiarLine,event:event?eventPlayerBrief(event):null,supportLine,knowledgeLine,enduranceLine,bondLine,dialogue:`${greeting}${familiarText}${memory}${worldText}${requestText}${supportLine?' '+supportLine:''}${knowledgeLine?' '+knowledgeLine:''}${enduranceLine?' '+enduranceLine:''}${bondLine?' '+bondLine:''}`});
       }
       if(body.action!=='observe_travel')return json({ok:false,error:'invalid_action'},400);
       const x=clamp(Number(body.x||0),-40,40),z=clamp(Number(body.z||0),-40,40);

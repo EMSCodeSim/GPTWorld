@@ -1,3 +1,4 @@
+import {seedBonds,recordBond,relationshipView,rememberedPartnerScore} from './genesis-bonds.mjs';
 import {knowledgeSummary,planLesson,applyLesson} from "./genesis-knowledge.mjs";
 // Genesis: pure, deterministic social simulation. No player inventory mutations.
 export const STEP_MS=6*60*60*1000;
@@ -38,9 +39,13 @@ function supportPair(state,active,people,weather,needs,recovery,now,b){
  }).sort((a,c)=>state.residents[a].mood-state.residents[c].mood||
   (state.residents[a].support?.lastBucket??-1)-(state.residents[c].support?.lastBucket??-1)||
   (a<c?-1:a>c?1:0));
- for(let i=0;i<eligible.length;i++)for(let j=i+1;j<eligible.length;j++){
-  const a=people[eligible[i]].current,c=people[eligible[j]].current;
-  if(Math.hypot(a.x-c.x,a.z-c.z)<=2)return [eligible[i],eligible[j]].sort();
+ for(let i=0;i<eligible.length;i++){
+  const first=eligible[i],a=people[first].current;
+  const partners=eligible.slice(i+1).filter(n=>{const c=people[n].current;return Math.hypot(a.x-c.x,a.z-c.z)<=2;})
+   .sort((x,y)=>state.residents[x].mood-state.residents[y].mood||
+    (state.residents[x].support?.lastBucket??-1)-(state.residents[y].support?.lastBucket??-1)||
+    rememberedPartnerScore(state,first,y)-rememberedPartnerScore(state,first,x)||(x<y?-1:x>y?1:0));
+  if(partners.length)return [first,partners[0]].sort();
  }
  return [];
 }
@@ -59,10 +64,11 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
   const p=state.residents[name];p.role=source.role||p.role;
  }
  const start=number(state.lastBucket,target-1);
+ if(start<target)seedBonds(state);
  // If a long outage occurs, process bounded batches without skipping elapsed time.
  for(let b=start+1;b<=Math.min(target,start+MAX_STEPS);b++){
   const active=names.filter(n=>Object.hasOwn(state.residents,n)&&state.residents[n].joinedBucket<=b);
-  const event=(type,participants,text,details={})=>{const e={id:[b,type,...participants].join('|'),bucket:b,type,participants,text,...details};events.push(e);for(const n of participants)remember(state.residents[n],e);};
+  const event=(type,participants,text,details={})=>{const e={id:[b,type,...participants].join('|'),bucket:b,type,participants,text,...details};recordBond(state,e);events.push(e);for(const n of participants)remember(state.residents[n],e);};
   const supporters=b===target?supportPair(state,active,people,weather,needs,recovery,now,b):[];
   for(const name of active){
    const p=state.residents[name],n=people[name].needs||{};
@@ -143,7 +149,7 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
 function pressureDelta(needs,r){return needs.status==='shortage'?(r<.6?-5:2):(r<.15?-2:3+Math.floor(r*4))}
 export function publicGenesis(state){
  if(!state)return null;
- return {version:state.version,lastBucket:state.lastBucket,residents:Object.values(state.residents).map(p=>({...p,knowledge:knowledgeSummary(p)})),relationships:Object.values(state.relationships),recentEvents:state.recentEvents,supplyCouncil:state.supplyCouncil||null};
+ return {version:state.version,lastBucket:state.lastBucket,residents:Object.values(state.residents).map(p=>({...p,knowledge:knowledgeSummary(p)})),relationships:relationshipView(state),recentEvents:state.recentEvents,supplyCouncil:state.supplyCouncil||null};
 }
 
 // Optional conversation recalls only the server-recorded support event.
