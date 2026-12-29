@@ -1,3 +1,4 @@
+import {recordBond,rememberedPartnerScore} from './genesis-bonds.mjs';
 import {craftingRecipe} from './crafting-core.mjs';
 const fresh=(at,now)=>{const t=Date.parse(at);return Number.isFinite(t)&&t<=now&&now-t<=3*3600000};
 const step=6*3600000;
@@ -36,7 +37,7 @@ export function planEndurance(previous,advanced,{npcLife,stockpile,weather,disas
    meals.push({cook,eater,food:people[eater].needs.food,basis:p.role==='Innkeeper'?'innkeeping':'recorded herb work'});
   }
  }
- meals.sort((a,b)=>b.food-a.food||(a.cook===a.eater?0:1)-(b.cook===b.eater?0:1)||(a.cook<b.cook?-1:a.cook>b.cook?1:0)||(a.eater<b.eater?-1:a.eater>b.eater?1:0));
+ meals.sort((a,b)=>b.food-a.food||rememberedPartnerScore(state,b.cook,b.eater)-rememberedPartnerScore(state,a.cook,a.eater)||(a.cook===a.eater?0:1)-(b.cook===b.eater?0:1)||(a.cook<b.cook?-1:a.cook>b.cook?1:0)||(a.eater<b.eater?-1:a.eater>b.eater?1:0));
  if(!meals.length)return null;
  const {cook,eater,food,basis}=meals[0],next=structuredClone(state),life=structuredClone(npcLife);
  const after=Math.max(0,Math.round((food-.55)*100)/100);
@@ -53,6 +54,7 @@ export function planEndurance(previous,advanced,{npcLife,stockpile,weather,disas
   p.endurance={count:(p.endurance?.count||0)+1,lastBucket:bucket,lastMeal:event};
   p.memories=[...p.memories,{id:event.id,bucket,text}].slice(-40);
  }
+ recordBond(next,event);
  next.recentEvents=[...next.recentEvents,event].slice(-100);
  return {state:next,events:[...events,event],npcLife:life,stockpile:{...stockpile,herbs:stockpile.herbs-cost}};
 }
