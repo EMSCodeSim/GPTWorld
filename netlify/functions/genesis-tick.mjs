@@ -1,3 +1,4 @@
+import {appendAspirationMilestones} from '../lib/genesis-aspirations.mjs';
 import {neon} from '@neondatabase/serverless';
 import {advanceGenesis,initialGenesis,STEP_MS} from '../lib/genesis-core.mjs';
 import {npcState} from '../lib/npc-routines.mjs';
@@ -38,7 +39,8 @@ export default async function(){
   // proposal. The next hourly invocation retries without double-crediting.
   const expected={...w,genesis_individuals:prior};
   const updates=meal?{genesis_individuals:meal.state,npc_life:meal.npcLife,settlement_stockpile:meal.stockpile}:work?{genesis_individuals:work.state,resource_nodes:work.nodes,settlement_stockpile:work.stockpile}:{genesis_individuals:state};
-  const committedEvents=meal?meal.events:work?work.events:events;
+  const committedState=meal?meal.state:work?work.state:state;
+  const committedEvents=appendAspirationMilestones(prior,committedState,meal?meal.events:work?work.events:events,Math.floor(now/STEP_MS));
   const result=await sql`
    WITH locked AS MATERIALIZED (
     SELECT key,value FROM world_state WHERE key IN (SELECT jsonb_object_keys(${JSON.stringify(expected)}::jsonb)) ORDER BY key FOR UPDATE

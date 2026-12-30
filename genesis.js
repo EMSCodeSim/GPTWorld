@@ -32,6 +32,11 @@ function draw(world){
   if(p.supplyRequest)add(card,'p','Storehouse request: '+p.supplyRequest.amount+' '+p.supplyRequest.resource);add(card,'p','Ambition: '+p.ambition);
   const bar=document.createElement('progress');bar.max=100;bar.value=p.progress;bar.setAttribute('aria-label','Ambition progress');card.append(bar);
   add(card,'p',p.progress+'% progress · Morale '+p.mood+'%','muted');
+  if(p.aspiration){
+   const a=p.aspiration;add(card,'h4','Practical aspiration');add(card,'p',a.title);
+   add(card,'p',a.completed+' verified '+a.unit+(a.target?' · Next goal: '+a.target:' · All current milestones reached'),'muted');
+   if(a.target){const gauge=document.createElement('progress');gauge.max=a.target;gauge.value=a.completed;gauge.setAttribute('aria-label','Practical aspiration progress');card.append(gauge);}
+  }
   const details=add(card,'details','');add(details,'summary','Personal memories ('+p.memories.length+')');
   if(!p.memories.length)add(details,'p','No significant memories recorded yet.');
   for(const m of [...p.memories].reverse())add(details,'p',m.text);
