@@ -1,3 +1,4 @@
+import {practicalAspiration} from './genesis-aspirations.mjs';
 import {seedBonds,recordBond,relationshipView,rememberedPartnerScore} from './genesis-bonds.mjs';
 import {knowledgeSummary,planLesson,applyLesson} from "./genesis-knowledge.mjs";
 // Genesis: pure, deterministic social simulation. No player inventory mutations.
@@ -149,7 +150,7 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
 function pressureDelta(needs,r){return needs.status==='shortage'?(r<.6?-5:2):(r<.15?-2:3+Math.floor(r*4))}
 export function publicGenesis(state){
  if(!state)return null;
- return {version:state.version,lastBucket:state.lastBucket,residents:Object.values(state.residents).map(p=>({...p,knowledge:knowledgeSummary(p)})),relationships:relationshipView(state),recentEvents:state.recentEvents,supplyCouncil:state.supplyCouncil||null};
+ return {version:state.version,lastBucket:state.lastBucket,residents:Object.values(state.residents).map(p=>({...p,knowledge:knowledgeSummary(p),aspiration:practicalAspiration(p)})),relationships:relationshipView(state),recentEvents:state.recentEvents,supplyCouncil:state.supplyCouncil||null};
 }
 
 // Optional conversation recalls only the server-recorded support event.

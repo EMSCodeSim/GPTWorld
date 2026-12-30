@@ -1,3 +1,4 @@
+import {practicalAspiration} from './genesis-aspirations.mjs';
 // Learning is separate from hands-on practice: only completed supply deliveries
 // count as practice. A lesson never awards goods, practice, or a new recipe.
 const subjects={herbs:'sustainable herb gathering',stone:'careful stone gathering'};
@@ -20,6 +21,7 @@ export function planLesson(state,active,people,recovery,now,b){
    n&&Number.isFinite(n.food)&&n.food<=.65&&Number.isFinite(n.rest)&&n.rest<=.6&&Number.isFinite(n.safety)&&n.safety<=.4&&
    typeof c?.location==='string'&&c.location.length>0&&Number.isFinite(c.x)&&Number.isFinite(c.z);
  }).sort();
+ const candidates=[];
  for(const teacher of eligible)for(const learner of eligible){
   if(teacher===learner)continue;
   const t=people[teacher].current,l=people[learner].current;
@@ -30,10 +32,13 @@ export function planLesson(state,active,people,recovery,now,b){
    const experience=count(state.residents[teacher].work?.skills?.[resource]);
    const p=state.residents[learner],prior=count(p.learning?.subjects?.[resource]?.lessons);
    if(experience<2||prior>=3||count(p.work?.skills?.[resource])+prior>=experience)continue;
-   return {teacher,learner,resource,subject,location:t.location,experience,lesson:prior+1};
+   candidates.push({teacher,learner,resource,subject,location:t.location,experience,lesson:prior+1});
   }
  }
- return null;
+ // Prefer a lesson that fits the learner’s practical aspiration, only after
+ // all existing need, trust, ability, location and cooldown gates pass.
+ const fit=c=>practicalAspiration(state.residents[c.learner])?.id===c.resource?1:0;
+ return candidates.sort((a,b)=>fit(b)-fit(a))[0]||null;
 }
 // The caller uses the same atomic source-snapshot comparison as support/errands.
 export function applyLesson(state,lesson,b){
