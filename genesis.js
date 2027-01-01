@@ -54,6 +54,9 @@ function draw(world){
    const history=add(item,'details','');add(history,'summary','Shared experiences ('+(b.support+b.lesson+b.meal)+')');
    add(history,'p',b.support+' support · '+b.lesson+' lessons · '+b.meal+' shared meals','muted');
    if(b.latest)add(history,'p','Latest: '+b.latest.text);
+   if(r.affinity<25)add(history,'p','Strained bond: a future eligible support encounter can draw on remembered shared experiences.','muted');
+   if(r.lastRepair)add(history,'p','Last repair: '+r.lastRepair.before+'% → '+r.lastRepair.after+'% affinity. '+(r.lastRepair.reconciled?'Moved beyond tension at that encounter.':'Tension remained at that encounter.'));
+
   }
  }
  if(!world.relationships.length)add(el('relationships'),'li','No recorded social encounters yet.');

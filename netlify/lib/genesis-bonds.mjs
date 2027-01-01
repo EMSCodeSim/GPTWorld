@@ -31,9 +31,29 @@ function record(state,e,live){
 // Only seed once from the retained, persisted event window. Future events are
 // indexed when the corresponding action commits; no synthetic history events.
 export function seedBonds(state){
- if(state.bondVersion===1)return;
- for(const e of [...(state.recentEvents||[])].sort((a,b)=>a.bucket-b.bucket))record(state,e,false);
- state.bondVersion=1;
+ if(state.bondVersion===2)return;
+ const events=[...(state.recentEvents||[])].sort((a,b)=>a.bucket-b.bucket);
+ if(state.bondVersion===1){
+  // Older routine encounters could overwrite a bond. Recover only evidence
+  // still present in the persisted event window. Max, never sum, because
+  // retained evidence may overlap an existing count.
+  const evidence={residents:state.residents,relationships:{}};
+  for(const e of events)record(evidence,e,false);
+  for(const [key,known] of Object.entries(evidence.relationships)){
+   const old=state.relationships[key];
+   if(!old||!known.bond)continue;
+   if(!old.bond){state.relationships[key]={...old,bond:known.bond};continue;}
+   const bond={...old.bond,lastByKind:{...old.bond.lastByKind}};
+   for(const kind of Object.values(kinds)){
+    bond[kind]=Math.max(count(bond[kind]),count(known.bond[kind]));
+    const bucket=known.bond.lastByKind[kind];
+    if(Number.isSafeInteger(bucket)&&bucket>(bond.lastByKind[kind]??-Infinity))bond.lastByKind[kind]=bucket;
+   }
+   if(!bond.latest||known.bond.latest.bucket>bond.latest.bucket)bond.latest=known.bond.latest;
+   state.relationships[key]={...old,bond};
+  }
+ }else for(const e of events)record(state,e,false);
+ state.bondVersion=2;
 }
 export function recordBond(state,event){record(state,event,true);}
 export function relationshipView(state){
@@ -53,5 +73,5 @@ export function bondMemoryLine(state,name){
   .sort((a,b)=>bondCount(b.bond)-bondCount(a.bond)||b.bond.latest.bucket-a.bond.latest.bucket||a.people.join('|').localeCompare(b.people.join('|')))[0];
  if(!r)return '';
  const other=r.people.find(n=>n!==name),n=bondCount(r.bond);
- return 'I remember '+n+' recorded shared '+(n===1?'experience':'experiences')+' with '+other+'.';
+ return 'I remember '+n+' recorded shared '+(n===1?'experience':'experiences')+' with '+other+'.'+(r.affinity<25?' We disagree, but our shared history is not forgotten.':'');
 }

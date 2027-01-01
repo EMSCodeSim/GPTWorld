@@ -9,7 +9,7 @@ const state={version:1,lastBucket:100,residents:{
  Edda:resident('Edda','Healer',{work:{skills:{herbs:2}}}),
  Mara:resident('Mara','Innkeeper',{support:{count:3,partner:'Edda',location:'storehouse',gain:8}}),
  Tovan:resident('Tovan','Smith',{work:{skills:{stone:3}}}),
-},relationships:{},recentEvents:[]};
+},relationships:{'["Edda","Mara"]':{people:['Edda','Mara'],affinity:19,encounters:5,bond:{support:2,lesson:0,meal:0,lastByKind:{support:98},latest:{id:'98|mutual_support|Edda|Mara',bucket:98,type:'mutual_support',text:'Edda and Mara shared encouragement.'}},lastRepair:{bucket:98,memoryId:'96|mutual_support|Edda|Mara',before:12,after:18,reconciled:false}}},bondVersion:2,recentEvents:[]};
 const html=await readFile(new URL('../genesis.html',import.meta.url),'utf8');
 const js=await readFile(new URL('../genesis.js',import.meta.url),'utf8');
 const browser=await chromium.launch({headless:true});
@@ -35,6 +35,11 @@ try{
   assert.equal(await bars.count(),3);
   await page.locator('#residents article').first().locator('details').last().locator('summary').click();
   assert.equal(await page.locator('#residents details[open]').count(),1);
+  const history=page.locator('#relationships details');
+  await history.locator('summary').click();
+  assert.match(await history.innerText(),/Shared experiences \(2\)/);
+  assert.match(await history.innerText(),/Strained bond/);
+  assert.match(await history.innerText(),/Last repair: 12% → 18% affinity/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(errors,[]);
   await page.close();
