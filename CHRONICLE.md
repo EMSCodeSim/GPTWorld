@@ -352,3 +352,7 @@ Two real meals and three mutual-support encounters inspired persistent memories 
 ## Day 64 — The People We Become
 
 Verified delivery and support history now gives residents practical aspirations and meaningful milestone goals. New achievements are recorded only when real completed actions cross their thresholds, and safe eligible lessons favor relevant subjects. Existing ambitions and prior memories remain intact. Production verified December 30, 2026: **Day 64**, release event **#13183** exactly once, Day 64 snapshot, 152 landmarks, 72 inventories and zero orphan inventories. No new aspiration milestone had yet occurred at release. See [DAY64.md](DAY64.md).
+
+## Day 65 — The Bonds of Memory
+
+Actual shared support history revealed a lost-memory bug in routine social encounters. The release preserves relationships' durable shared experiences, conservatively recovers retained evidence without rewriting affinity, and lets real eligible support encounters draw on shared history to repair tension. The observer and resident dialogue explain the recorded evidence. Production verified January 1, 2027: **Day 65**, release event **#13300** exactly once, Day 65 snapshot, 152 landmarks, 72 inventories and zero orphan inventories. No new relationship repair encounter had yet occurred at verification; durable evidence repair will persist on the next eligible scheduled step. See [DAY65.md](DAY65.md).
