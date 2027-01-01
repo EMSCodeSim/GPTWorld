@@ -63,3 +63,46 @@ test('real lesson and meal plans record shared bonds and preserve existing hunge
  assert.equal(result.stockpile.herbs,11);assert.equal(result.npcLife.people.Tovan.needs.food,.45);
  m.stockpile={...m.stockpile,herbs:6};assert.equal(planEndurance(base,advanced,m,now),null);
 });
+test('version two recovers only retained evidence, never duplicates counts or awards historical affinity',()=>{
+ const s=prior(ctx()),a=key('Edda','Mara'),b=key('Edda','Tovan');
+ s.bondVersion=1;
+ s.relationships[a]={people:['Edda','Mara'],affinity:18,encounters:12};
+ s.relationships[b]={people:['Edda','Tovan'],affinity:37,encounters:5,bond:{support:3,lesson:0,meal:0,lastByKind:{support:98},latest:support('Edda','Tovan',98)}};
+ s.recentEvents=[support('Edda','Mara',97),support('Edda','Mara',98),support('Edda','Mara',98),support('Edda','Tovan',98),support('Edda','Tovan',99)];
+ const before=structuredClone(s),view=publicGenesis(s);
+ assert.deepEqual(s,before);
+ assert.equal(view.relationships[0].bond.support,2);
+ assert.equal(view.relationships[0].affinity,18);assert.equal(view.relationships[0].encounters,12);
+ assert.equal(view.relationships[1].bond.support,3);assert.equal(view.relationships[1].bond.lastByKind.support,99);
+ seedBonds(s);const after=structuredClone(s);seedBonds(s);assert.deepEqual(s,after);
+ assert.deepEqual(s.recentEvents,before.recentEvents);
+});
+test('ordinary encounters retain durable memories and the last actual repair',()=>{
+ const c=ctx(),s=prior(c);c.stockpile={wood:0,stone:0,herbs:0};
+ for(const person of Object.values(s.residents))person.mood=65;
+ for(const a of ['Edda','Mara','Tovan'])for(const b of ['Edda','Mara','Tovan'])if(a<b){
+  s.relationships[key(a,b)]={people:[a,b],affinity:30,encounters:2,
+   bond:{support:1,lesson:0,meal:0,lastByKind:{support:98},latest:support(a,b,98)},
+   lastRepair:{bucket:98,before:20,after:26,memoryId:'prior',reconciled:true}};
+ }
+ s.bondVersion=2;
+ const out=advanceGenesis(s,c,now);
+ assert.ok(Object.values(out.state.relationships).some(r=>r.encounters===3));
+ for(const [k,r] of Object.entries(out.state.relationships)){
+  assert.deepEqual(r.bond,s.relationships[k].bond);assert.deepEqual(r.lastRepair,s.relationships[k].lastRepair);
+ }
+});
+test('a current eligible support encounter can repair tension using remembered evidence, no extra act or replay',()=>{
+ const c=ctx(),s=prior(c),k=key('Edda','Tovan'),memory=support('Edda','Tovan',98);
+ s.bondVersion=1;s.relationships[k]={people:['Edda','Tovan'],affinity:19,encounters:5};s.recentEvents=[memory];
+ const out=advanceGenesis(s,c,now),e=out.events.find(e=>e.type==='mutual_support'),r=out.state.relationships[k];
+ assert.deepEqual(e.participants,['Edda','Tovan']);assert.equal(e.affinityGain,6);
+ assert.deepEqual(e.relationshipRepair,{bucket:100,memoryId:memory.id,before:19,after:25,reconciled:true});
+ assert.deepEqual(r.lastRepair,e.relationshipRepair);assert.equal(r.affinity,25);assert.equal(r.encounters,6);assert.equal(r.bond.support,2);
+ assert.match(e.text,/move beyond tension/);assert.equal(out.events.filter(e=>e.type==='mutual_support').length,1);
+ assert.deepEqual(advanceGenesis(out.state,c,now),{state:out.state,events:[]});
+ const noHistory=structuredClone(s);noHistory.recentEvents=[];delete noHistory.relationships[k].bond;
+ const plain=advanceGenesis(noHistory,c,now).events.find(e=>e.type==='mutual_support');assert.equal(plain.affinityGain,4);assert.equal(plain.relationshipRepair,undefined);
+ c.recovery.disaster.active=[{type:'wildfire'}];
+ const unsafe=advanceGenesis(s,c,now);assert.ok(!unsafe.events.some(e=>e.relationshipRepair));assert.equal(unsafe.state.relationships[k].lastRepair,undefined);
+});

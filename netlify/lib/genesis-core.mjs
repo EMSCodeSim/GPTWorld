@@ -1,5 +1,5 @@
 import {practicalAspiration} from './genesis-aspirations.mjs';
-import {seedBonds,recordBond,relationshipView,rememberedPartnerScore} from './genesis-bonds.mjs';
+import {seedBonds,recordBond,relationshipView,rememberedPartnerScore,bondCount} from './genesis-bonds.mjs';
 import {knowledgeSummary,planLesson,applyLesson} from "./genesis-knowledge.mjs";
 // Genesis: pure, deterministic social simulation. No player inventory mutations.
 export const STEP_MS=6*60*60*1000;
@@ -124,8 +124,15 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
     p.support={count:(p.support?.count||0)+1,lastBucket:b,partner:supporters.find(n=>n!==name),location:'storehouse',gain:gains[name]};
    }
    const key=JSON.stringify(supporters),old=state.relationships[key]||{people:supporters,affinity:40,encounters:0};
-   state.relationships[key]={...old,people:supporters,affinity:limit(old.affinity+4,0,100),encounters:old.encounters+1,lastBucket:b};
-   event('mutual_support',supporters,supporters.join(' and ')+' shared encouragement at the storehouse during the shortage.',{location:'storehouse',moraleGains:gains,affinityGain:state.relationships[key].affinity-old.affinity});
+   // A remembered real shared act can help repair tension during an actual
+   // current support encounter, not as a separate or backdated action.
+   const memory=old.bond?.latest;
+   const repair=old.affinity<25&&bondCount(old.bond)>0&&memory?.bucket<b&&typeof memory.id==='string';
+   const affinity=limit(old.affinity+4+(repair?2:0),0,100);
+   const lastRepair=repair?{bucket:b,memoryId:memory.id,before:old.affinity,after:affinity,reconciled:affinity>=25}:null;
+   state.relationships[key]={...old,people:supporters,affinity,encounters:old.encounters+1,lastBucket:b,...(lastRepair?{lastRepair}:{})};
+   const repairText=lastRepair?(lastRepair.reconciled?' Remembered shared experience helped them move beyond tension.':' Remembered shared experience helped them begin repairing their strained bond.'):'';
+   event('mutual_support',supporters,supporters.join(' and ')+' shared encouragement at the storehouse during the shortage.'+repairText,{location:'storehouse',moraleGains:gains,affinityGain:affinity-old.affinity,...(lastRepair?{relationshipRepair:lastRepair}:{})});
   }
   // One mutually recorded social encounter per step; no imaginary player actions.
   const social=active.filter(n=>['socialize','coordinate supplies'].includes(state.residents[n].decision));
@@ -136,7 +143,7 @@ export function advanceGenesis(previous,{people={},weather={},needs={},stockpile
     const old=state.relationships[key]||{people:pair,affinity:40,encounters:0};
     const change=pressureDelta(needs,hash(key+b));
     const affinity=limit(old.affinity+change,0,100);
-    state.relationships[key]={people:pair,affinity,encounters:old.encounters+1,lastBucket:b};
+    state.relationships[key]={...old,people:pair,affinity,encounters:old.encounters+1,lastBucket:b};
     if(old.encounters===0)event('meeting',pair,pair.join(' and ')+' spent time getting to know one another.');
     else if(old.affinity<65&&affinity>=65)event('friendship',pair,pair.join(' and ')+' became close friends.');
     else if(old.affinity>=25&&affinity<25)event('tension',pair,pair.join(' and ')+' experienced a disagreement.');
